@@ -78,7 +78,7 @@ The regression task predicts the number of days a patient stays in hospital.
 The classification task identifies whether a hospital stay is extended.
 
 - **Target variable:** `long_stay`
-- **Initial threshold:** A stay longer than 6 days is classified as an extended stay (`1`); otherwise, it is classified as not extended (`0`).
+- **Threshold:** A stay of 6 days or more (`lengthofstay >= 6`) is classified as an extended stay (`1`); otherwise, it is classified as not extended (`0`).
 - **Evaluation metrics:** Precision, recall, F1-score, confusion matrix, and accuracy.
 
 The classification threshold is an initial project definition and will be assessed for suitability.
@@ -111,40 +111,43 @@ These checks help reduce data-quality problems and prevent information leakage i
 ## Repository Structure
 
 ```text
-hospital-length-of-stay-prediction/
-│
+Hospital_length_of-stay/
 ├── README.md
-├── data/
-│   └── README.md
-├── notebooks/
-│   ├── 01_data_quality_and_eda.ipynb
-│   ├── 02_data_cleaning.ipynb
-│   ├── 03_length_of_stay_regression.ipynb
-│   └── 04_extended_stay_classification.ipynb
-├── src/
-│   ├── data_validation.py
-│   ├── data_preprocessing.py
-│   └── model_evaluation.py
-├── reports/
-│   └── figures/
-└── requirements.txt
+├── requirements.txt
+├── LengthOfStay.csv                      # source data (Kaggle / Microsoft)
+├── Data_Science_Project.ipynb            # Milestones 3-4: EDA, cleaning, regression + classification models
+└── Final_Models_Business_Analytics.ipynb # final models, cost/bed impact, SHAP explanations
 ```
 
-This is the planned structure; files will be added as each stage is completed.
+To run: `pip install -r requirements.txt`, then open the notebooks. If `LengthOfStay.csv` is not found, the notebooks download it from Google Drive.
 
 ## Evaluation and Results
 
-Model training and evaluation are in progress.
+Splits are 70% train / 15% validation / 15% test. Tuning used the training set, model selection used validation, and the test set was scored once. Figures below come from the notebook outputs of a single, unseeded run, so they can shift slightly when re-run.
 
-The final results section will include:
+**Regression (CatBoost, selected on validation RMSE)** – compared with Linear Regression, Decision Tree, XGBoost and LightGBM.
 
-- Regression performance metrics
-- Classification performance metrics
-- Comparison of candidate models
-- Important findings from exploratory analysis
-- Limitations and potential improvements
+| Set | MAE | MAPE (%) | RMSE | R² |
+|---|---|---|---|---|
+| Validation | 0.2816 | 9.71 | 0.3838 | 0.9737 |
+| Test | 0.2847 | 9.78 | 0.3879 | 0.9733 |
 
-No model performance claims are made until the experiments have been completed and evaluated.
+**Classification (LightGBM, long stay = 6+ days, about 26% of patients)** – compared with Logistic Regression, Decision Tree and Hist Gradient Boosting after a baseline round of eight models and an imbalance experiment. Threshold 0.21 was chosen on validation.
+
+| Set | Precision | Recall | F1 | ROC-AUC | PR-AUC |
+|---|---|---|---|---|---|
+| Test | 0.894 | 0.992 | 0.941 | 0.996 | 0.990 |
+
+**Key findings**
+- `rcount` (readmissions in the last 180 days) is by far the strongest driver; without it classification PR-AUC falls from 0.991 to 0.571.
+- Resampling (oversampling, SMOTE-NC) did not help.
+- `Final_Models_Business_Analytics.ipynb` converts the models into estimated cost and bed impact using stated assumptions, and explains predictions with SHAP.
+
+**Limitations**
+- The data appears synthetic, and the near-perfect scores are likely optimistic compared with real hospital data.
+- `respiration` has 65% of values at exactly 6.5, which looks like a default fill value.
+- The 6-day cut-off is a project choice; scores change with it.
+- Train/validation/test splits in the main notebook are not seeded.
 
 ## Future Improvements
 
