@@ -164,4 +164,4 @@ This project is for educational and portfolio purposes. Predictions are not inte
 
 **Vishvaja Umasankar**
 
-GitHub: [Add your GitHub profile link]
+GitHub: https://github.com/Vishvaja-Umasankar/vishvaja-umasankar
